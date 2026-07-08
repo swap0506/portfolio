@@ -1,0 +1,738 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swapna Kondapuram — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#1e1e1e; --bg2:#252526; --bg3:#2d2d30; --bg4:#3c3c3c;
+    --sidebar:#252526; --actbar:#333333; --tab-active:#1e1e1e; --tab-inactive:#2d2d2d;
+    --border:#454545; --text:#d4d4d4; --text-muted:#858585; --text-dim:#6a6a6a;
+    --accent:#007acc; --accent2:#569cd6; --green:#4ec9b0; --yellow:#dcdcaa;
+    --orange:#ce9178; --pink:#c586c0; --red:#f44747; --comment:#6a9955;
+    --string:#ce9178; --keyword:#569cd6; --func:#dcdcaa; --type:#4ec9b0;
+    --number:#b5cea8; --var:#9cdcfe; --prop:#9cdcfe; --status-bg:#007acc;
+    --ai-glow: rgba(197,134,192,0.25);
+  }
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;}
+
+  /* TITLEBAR */
+  #titlebar{height:30px;background:#323233;display:flex;align-items:center;justify-content:space-between;padding:0 12px;user-select:none;border-bottom:1px solid #222;position:relative;}
+  .traffic-lights{display:flex;gap:6px;align-items:center;}
+  .tl{width:12px;height:12px;border-radius:50%;cursor:pointer;}
+  .tl-red{background:#ff5f57;} .tl-yellow{background:#ffbd2e;} .tl-green{background:#28ca41;}
+  .title-center{position:absolute;left:50%;transform:translateX(-50%);color:var(--text-muted);font-size:12px;}
+  .win-controls{display:flex;gap:8px;}
+  .win-btn{width:28px;height:20px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;border-radius:3px;display:flex;align-items:center;justify-content:center;}
+  .win-btn:hover{background:var(--bg4);color:var(--text);}
+
+  /* MENUBAR */
+  #menubar{height:25px;background:#3c3c3c;display:flex;align-items:center;padding:0 8px;gap:2px;border-bottom:1px solid #222;}
+  .menu-item{padding:2px 8px;border-radius:3px;color:var(--text-muted);font-size:12px;cursor:pointer;}
+  .menu-item:hover{background:var(--bg4);color:var(--text);}
+
+  #app{display:flex;height:calc(100vh - 55px - 22px);}
+
+  /* ACTIVITY BAR */
+  #actbar{width:48px;background:var(--actbar);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px;flex-shrink:0;border-right:1px solid #222;}
+  .act-btn{width:36px;height:36px;border-radius:6px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+  .act-btn:hover{color:var(--text);}
+  .act-btn.active{color:var(--text);border-left:2px solid var(--accent);border-radius:0;}
+  .act-btn svg{width:22px;height:22px;}
+
+  /* SIDEBAR */
+  #sidebar{width:240px;background:var(--sidebar);flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;transition:width 0.2s;}
+  .sidebar-header{padding:8px 12px 4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);user-select:none;}
+  .folder-row{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 12px;color:var(--text);cursor:pointer;user-select:none;font-size:13px;}
+  .folder-row:hover{background:rgba(255,255,255,0.05);}
+  .file-row{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 28px;color:var(--text-muted);cursor:pointer;user-select:none;font-size:13px;transition:background 0.1s;}
+  .file-row:hover{background:rgba(255,255,255,0.05);color:var(--text);}
+  .file-row.active{background:rgba(0,122,204,0.18);color:var(--text);}
+  .file-name{font-family:'JetBrains Mono',monospace;font-size:12px;}
+
+  /* MAIN */
+  #main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+  #tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;}
+  #tabs::-webkit-scrollbar{display:none;}
+  .tab{display:flex;align-items:center;gap:6px;padding:0 14px;height:35px;white-space:nowrap;cursor:pointer;border-right:1px solid var(--border);background:var(--tab-inactive);color:var(--text-muted);font-size:12.5px;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+  .tab:hover{background:var(--bg3);color:var(--text);}
+  .tab.active{background:var(--tab-active);color:var(--text);border-top:1px solid var(--accent);}
+  .tab-close{width:16px;height:16px;border-radius:3px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+  .tab-close:hover{background:var(--bg4);color:var(--text);}
+  #breadcrumb{padding:4px 16px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;flex-shrink:0;display:flex;align-items:center;gap:4px;}
+  .bc-sep{color:var(--text-dim);}
+
+  /* EDITOR */
+  #editor-wrap{flex:1;display:flex;overflow:hidden;}
+  #line-numbers{width:48px;background:var(--bg);color:var(--text-dim);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:21px;padding:16px 14px 16px 0;text-align:right;user-select:none;flex-shrink:0;overflow:hidden;}
+  #editor-content{flex:1;overflow-y:auto;padding:16px 16px 16px 0;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:21px;}
+  #editor-content::-webkit-scrollbar{width:8px;}
+  #editor-content::-webkit-scrollbar-track{background:transparent;}
+  #editor-content::-webkit-scrollbar-thumb{background:#424242;border-radius:4px;}
+
+  /* PANEL */
+  #panel{height:200px;background:#1e1e1e;border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+  #panel-tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);align-items:center;}
+  .panel-tab{padding:4px 16px;font-size:12px;cursor:pointer;color:var(--text-muted);border-bottom:1px solid transparent;}
+  .panel-tab.active{color:var(--text);border-bottom-color:var(--accent);}
+  #terminal{flex:1;overflow-y:auto;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:18px;}
+  #terminal::-webkit-scrollbar{width:6px;}
+  #terminal::-webkit-scrollbar-thumb{background:#424242;border-radius:3px;}
+  .term-line{margin-bottom:2px;}
+  .term-prompt{color:var(--green);}
+  .term-path{color:var(--accent2);}
+  #term-input-row{display:flex;align-items:center;padding:0 16px 6px;}
+  #term-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;caret-color:var(--text);}
+
+  /* STATUSBAR */
+  #statusbar{height:22px;background:var(--status-bg);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;color:#fff;flex-shrink:0;}
+  .status-left,.status-right{display:flex;align-items:center;gap:12px;}
+  .status-item{cursor:pointer;padding:0 4px;border-radius:2px;}
+  .status-item:hover{background:rgba(255,255,255,0.15);}
+
+  /* SYNTAX */
+  .kw{color:var(--keyword);} .fn{color:var(--func);} .str{color:var(--string);}
+  .num{color:var(--number);} .cmt{color:var(--comment);font-style:italic;}
+  .tp{color:var(--type);} .vr{color:var(--var);} .pr{color:var(--prop);}
+  .op{color:#d4d4d4;} .pn{color:#d4d4d4;} .pl{color:var(--pink);}
+  .code-block{white-space:pre;}
+
+  /* SKILL CARDS */
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:16px 0;}
+  .skill-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:8px;transition:border-color 0.15s;}
+  .skill-card:hover{border-color:var(--accent);}
+  .skill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .skill-name{font-size:12px;color:var(--text);}
+
+  /* PROJECT CARDS */
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;margin:12px 0;}
+  .project-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color 0.2s,transform 0.15s;}
+  .project-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .project-card.ai-card{border-color:rgba(197,134,192,0.4);background:linear-gradient(135deg,#252526 0%,#2a2030 100%);}
+  .project-card.ai-card:hover{border-color:#c586c0;box-shadow:0 0 16px var(--ai-glow);}
+  .project-name{color:var(--accent2);font-size:13.5px;font-weight:500;font-family:'JetBrains Mono',monospace;}
+  .project-desc{color:var(--text-muted);font-size:12px;line-height:1.5;flex:1;}
+  .project-footer{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;}
+  .lang-badge{padding:2px 7px;border-radius:10px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+  .tech-badge{padding:2px 7px;border-radius:10px;font-size:10.5px;font-family:'JetBrains Mono',monospace;background:rgba(86,156,214,0.15);color:#569cd6;border:1px solid rgba(86,156,214,0.3);}
+  .ai-badge{padding:2px 7px;border-radius:10px;font-size:10.5px;font-family:'JetBrains Mono',monospace;background:rgba(197,134,192,0.15);color:#c586c0;border:1px solid rgba(197,134,192,0.35);}
+  .featured-badge{background:rgba(78,201,176,0.15);color:var(--type);border:1px solid rgba(78,201,176,0.3);padding:2px 7px;border-radius:10px;font-size:10.5px;}
+  .project-stars{color:var(--text-muted);font-size:11px;}
+  .project-link{margin-left:auto;color:var(--accent);font-size:11px;text-decoration:none;}
+  .project-link:hover{text-decoration:underline;}
+
+  /* SECTION DIVIDER */
+  .section-divider{margin:20px 0 10px;display:flex;align-items:center;gap:10px;}
+  .section-divider-label{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-muted);white-space:nowrap;}
+  .section-divider-line{flex:1;height:1px;background:var(--border);}
+
+  /* CONTACT */
+  .contact-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .contact-label{color:var(--text-muted);width:80px;font-size:12px;}
+  .contact-value{color:var(--accent2);font-family:'JetBrains Mono',monospace;font-size:13px;text-decoration:none;}
+  .contact-value:hover{text-decoration:underline;}
+
+  /* PROFILE HEADER */
+  .profile-header{display:flex;align-items:center;gap:16px;padding:16px 0 20px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+  .avatar{width:56px;height:56px;border-radius:50%;border:2px solid var(--accent);}
+  .profile-name{color:var(--text);font-size:16px;font-weight:500;font-family:'Inter',sans-serif;}
+  .profile-role{color:var(--type);font-size:12px;font-family:'JetBrains Mono',monospace;}
+  .profile-meta{color:var(--text-muted);font-size:11px;margin-top:2px;}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+  .fade-in{animation:fadeIn 0.18s ease both;}
+  @keyframes aiPulse{0%,100%{box-shadow:0 0 6px var(--ai-glow);}50%{box-shadow:0 0 18px var(--ai-glow);}}
+</style>
+</head>
+<body>
+
+<div id="titlebar">
+  <div class="traffic-lights">
+    <div class="tl tl-red"></div><div class="tl tl-yellow"></div><div class="tl tl-green"></div>
+  </div>
+  <div class="title-center">Swapna Kondapuram — Visual Studio Code</div>
+  <div class="win-controls">
+    <button class="win-btn">─</button><button class="win-btn">□</button><button class="win-btn">✕</button>
+  </div>
+</div>
+
+<div id="menubar">
+  <div class="menu-item">File</div><div class="menu-item">Edit</div><div class="menu-item">View</div>
+  <div class="menu-item">Go</div><div class="menu-item">Run</div><div class="menu-item">Terminal</div>
+  <div class="menu-item">Help</div>
+</div>
+
+<div id="app">
+  <div id="actbar">
+    <button class="act-btn active" onclick="toggleSidebar()" title="Explorer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+    <button class="act-btn" title="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <button class="act-btn" title="Source Control">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M9 6h6a3 3 0 0 1 3 3v.5"/></svg>
+    </button>
+    <button class="act-btn" title="Extensions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+    </button>
+  </div>
+
+  <div id="sidebar">
+    <div class="sidebar-header">Explorer — Swapna Kondapuram</div>
+    <div>
+      <div class="folder-row">
+        <span style="font-size:11px;color:var(--text-muted);width:10px;">▾</span>
+        <span style="font-size:14px;">📁</span><span>portfolio</span>
+      </div>
+      <div class="file-row active" data-file="about"    onclick="openFile('about')"   ><span style="font-size:14px;">🟡</span><span class="file-name">about_me.js</span></div>
+      <div class="file-row"        data-file="skills"   onclick="openFile('skills')"  ><span style="font-size:14px;">🟠</span><span class="file-name">skills.json</span></div>
+      <div class="file-row"        data-file="projects" onclick="openFile('projects')"><span style="font-size:14px;">🟡</span><span class="file-name">projects.js</span></div>
+      <div class="file-row"        data-file="ai"       onclick="openFile('ai')"      ><span style="font-size:14px;">🟣</span><span class="file-name">ai_projects.py</span></div>
+      <div class="file-row"        data-file="contact"  onclick="openFile('contact')" ><span style="font-size:14px;">🔵</span><span class="file-name">contact.md</span></div>
+      <div class="file-row"        data-file="readme"   onclick="openFile('readme')"  ><span style="font-size:14px;">🔵</span><span class="file-name">README.md</span></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="tabs"></div>
+    <div id="breadcrumb">
+      <span>portfolio</span><span class="bc-sep"> › </span><span id="bc-file">about_me.js</span>
+    </div>
+    <div id="editor-wrap">
+      <div id="line-numbers"></div>
+      <div id="editor-content" class="fade-in"></div>
+    </div>
+    <div id="panel">
+      <div id="panel-tabs">
+        <div class="panel-tab active">TERMINAL</div>
+        <div style="margin-left:auto;padding:4px 10px;cursor:pointer;color:var(--text-dim);font-size:11px;" onclick="document.getElementById('panel').style.display='none'">✕</div>
+      </div>
+      <div id="terminal"></div>
+      <div id="term-input-row">
+        <span class="term-prompt">swapna</span>
+        <span style="color:var(--text-muted)">@portfolio</span>
+        <span class="term-path"> ~/portfolio</span>
+        <span style="color:var(--text)"> $ </span>
+        <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="type 'help'...">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <div class="status-left">
+    <span class="status-item">⎇ main</span>
+    <span class="status-item" id="status-file">about_me.js</span>
+    <span class="status-item" style="color:rgba(255,255,255,0.7);font-size:11px;">SVNIT Surat · B.Tech ME · 11 projects</span>
+  </div>
+  <div class="status-right">
+    <span class="status-item" id="status-lang">JavaScript</span>
+    <span class="status-item">UTF-8</span>
+    <span class="status-item">Ln 1, Col 1</span>
+  </div>
+</div>
+
+<script >
+const GH = 'swap0506';
+let openTabs=['about'], currentFile='about', termHist=[], termHistIdx=-1, reposCache=null;
+
+const FILES = {
+  about:    {name:'about_me.js',   icon:'🟡', lang:'JavaScript', render:renderAbout},
+  skills:   {name:'skills.json',   icon:'🟠', lang:'JSON',        render:renderSkills},
+  projects: {name:'projects.js',   icon:'🟡', lang:'JavaScript', render:renderProjects},
+  ai:       {name:'ai_projects.py',icon:'🟣', lang:'Python',     render:renderAI},
+  contact:  {name:'contact.md',    icon:'🔵', lang:'Markdown',   render:renderContact},
+  readme:   {name:'README.md',     icon:'🔵', lang:'Markdown',   render:renderReadme},
+};
+
+function openFile(k) {
+  currentFile = k;
+  if (!openTabs.includes(k)) openTabs.push(k);
+  renderTabs();
+  const ed = document.getElementById('editor-content');
+  ed.classList.remove('fade-in'); void ed.offsetWidth; ed.classList.add('fade-in');
+  const c = FILES[k].render();
+  ed.innerHTML = c.html;
+  document.getElementById('line-numbers').innerHTML = Array.from({length:c.lines},(_,i)=>i+1).join('<br>');
+  document.getElementById('bc-file').textContent = FILES[k].name;
+  document.getElementById('status-file').textContent = FILES[k].name;
+  document.getElementById('status-lang').textContent = FILES[k].lang;
+  document.querySelectorAll('.file-row').forEach(r=>r.classList.toggle('active', r.dataset.file===k));
+  if (k==='projects') setTimeout(loadProjects, 60);
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = openTabs.map(k=>`
+    <div class="tab ${k===currentFile?'active':''}" onclick="openFile('${k}')">
+      <span>${FILES[k].icon}</span> ${FILES[k].name}
+      <button class="tab-close" onclick="closeTab(event,'${k}')">×</button>
+    </div>`).join('');
+}
+
+function closeTab(e,k) {
+  e.stopPropagation();
+  openTabs = openTabs.filter(t=>t!==k);
+  if (!openTabs.length) openTabs=['about'];
+  if (currentFile===k) currentFile=openTabs[openTabs.length-1];
+  renderTabs(); openFile(currentFile);
+}
+
+// ── ABOUT ──
+function renderAbout() {
+  const lines = [
+    `<span class="cmt">// about_me.js — Swapna Kondapuram</span>`,
+    `<span class="cmt">// ──────────────────────────────────────────────</span>`,
+    ``,
+    `<span class="kw">const</span> <span class="vr">swapna</span> <span class="op">=</span> <span class="pn">{</span>`,
+    `  <span class="pr">name</span><span class="pn">:</span>        <span class="str">"Swapna Kondapuram"</span><span class="pn">,</span>`,
+    `  <span class="pr">username</span><span class="pn">:</span>    <span class="str">"swap0506"</span><span class="pn">,</span>`,
+    `  <span class="pr">email</span><span class="pn">:</span>       <span class="str">"swapnakondapuram05@gmail.com"</span><span class="pn">,</span>`,
+    `  <span class="pr">college</span><span class="pn">:</span>     <span class="str">"SVNIT Surat"</span><span class="pn">,</span>`,
+    `  <span class="pr">degree</span><span class="pn">:</span>      <span class="str">"B.Tech — Mechanical Engineering (3rd Year)"</span><span class="pn">,</span>`,
+    `  <span class="pr">location</span><span class="pn">:</span>    <span class="str">"Surat, Gujarat, India 🇮🇳"</span><span class="pn">,</span>`,
+    ``,
+    `  <span class="pr">passions</span><span class="pn">:</span> <span class="pn">[</span>`,
+    `    <span class="str">"Full-Stack Development"</span><span class="pn">,</span>`,
+    `    <span class="str">"Machine Learning & LLMs"</span><span class="pn">,</span>`,
+    `    <span class="str">"RAG Systems & AI Pipelines"</span><span class="pn">,</span>`,
+    `    <span class="str">"DSA & Competitive Coding"</span>`,
+    `  <span class="pn">],</span>`,
+    ``,
+    `  <span class="pr">activeBuilds</span><span class="pn">:</span> <span class="pn">[</span>`,
+    `    <span class="str">"AdaWaveNet-AMD Forecasting"</span><span class="pn">,</span> <span class="cmt">// adaptive wavelet time-series forecasting research</span>`,
+`    <span class="str">"DRDO AI Meeting Assistant"</span><span class="pn">,</span> <span class="cmt">// speech processing + GenAI meeting intelligence</span>`,
+`            <span class="str">ISRO BAH 2025 hackathon project for space-technology innovation.</span>`,
+`    <span class="str">"acroecology-project_"</span>  <span class="cmt">// CropVision ML recommendation engine</span>`,
+`    <span class="str">"Insurance-RAG-LLM"</span><span class="pn">,</span>   <span class="cmt">// Insurance policy chatbot using LLM</span>`,
+    `    <span class="str">"SK_PREP-AI"</span><span class="pn">,</span>          <span class="cmt">// UPSC prep platform with RAG + Ollama</span>`,
+    
+    
+    `  <span class="pn">],</span>`,
+    ``,
+    `  <span class="pr">funFact</span><span class="pn">:</span> <span class="str">"Mech Engineer who builds AI systems 🚀"</span><span class="pn">,</span>`,
+    ``,
+    `  <span class="fn">introduce</span><span class="pn">()</span> <span class="pn">{</span>`,
+    `    <span class="kw">return</span> <span class="str">\`👋 Hi! I'm \${<span class="kw">this</span>.<span class="pr">name</span>} — SVNIT Surat · Full-Stack & AI dev.\`</span><span class="pn">;</span>`,
+    `  <span class="pn">},</span>`,
+    ``,
+    `  <span class="fn">isOpenToWork</span><span class="pn">:</span> <span class="pn">()</span> <span class="op">=></span> <span class="kw">true</span> <span class="cmt">// ✅ seeking internships & collaborations</span>`,
+    `<span class="pn">};</span>`,
+    ``,
+    `<span class="fn">console</span><span class="pn">.</span><span class="fn">log</span><span class="pn">(</span><span class="vr">swapna</span><span class="pn">.</span><span class="fn">introduce</span><span class="pn">());</span>`,
+    `<span class="cmt">// → 👋 Hi! I'm Swapna Kondapuram — SVNIT Surat · Full-Stack & AI dev.</span>`,
+  ];
+  const header = `
+    <div class="profile-header">
+      <img class="avatar" src="https://avatars.githubusercontent.com/u/139144493?v=4" alt="Swapna" onerror="this.style.display='none'">
+      <div>
+        <div class="profile-name">Swapna Kondapuram</div>
+        <div class="profile-role">// Full-Stack · ML/LLM · RAG Systems · DSA</div>
+        <div class="profile-meta">📍 SVNIT Surat · B.Tech ME (3rd Year) · 25 repos</div>
+      </div>
+    </div>`;
+  return {html: header + lines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join(''), lines:lines.length+5};
+}
+
+// ── SKILLS ──
+function renderSkills() {
+  const skills = [
+    {name:'C++',color:'#004d9e'},{name:'Python',color:'#3572A5'},{name:'JavaScript',color:'#f7df1e'},
+    {name:'TypeScript',color:'#2b7489'},{name:'React',color:'#61dafb'},{name:'Node.js',color:'#68a063'},
+    {name:'FastAPI',color:'#009688'},{name:'MongoDB',color:'#47a248'},{name:'MySQL',color:'#005c84'},
+    {name:'PHP',color:'#777bb4'},{name:'HTML/CSS',color:'#e34c26'},{name:'Git',color:'#f05032'},
+    {name:'Docker',color:'#2496ed'},{name:'RAG/LLM',color:'#c586c0'},{name:'Qdrant',color:'#dc244c'},
+    {name:'Ollama',color:'#7c3aed'},{name:'OpenCV',color:'#5c9bd1'},{name:'scikit-learn',color:'#f7931e'},
+  ];
+  const jsonLines = [
+    `<span class="pn">{</span>`,
+    `  <span class="pr">"developer"</span><span class="pn">:</span> <span class="str">"Swapna Kondapuram"</span><span class="pn">,</span>`,
+    `  <span class="pr">"languages"</span><span class="pn">:</span>  <span class="pn">[</span><span class="str">"C++"</span><span class="pn">,</span> <span class="str">"Python"</span><span class="pn">,</span> <span class="str">"JavaScript"</span><span class="pn">,</span> <span class="str">"TypeScript"</span><span class="pn">,</span> <span class="str">"PHP"</span><span class="pn">],</span>`,
+    `  <span class="pr">"frontend"</span><span class="pn">:</span>   <span class="pn">[</span><span class="str">"React"</span><span class="pn">,</span> <span class="str">"HTML"</span><span class="pn">,</span> <span class="str">"CSS"</span><span class="pn">],</span>`,
+    `  <span class="pr">"backend"</span><span class="pn">:</span>    <span class="pn">[</span><span class="str">"FastAPI"</span><span class="pn">,</span> <span class="str">"Node.js"</span><span class="pn">,</span> <span class="str">"MongoDB"</span><span class="pn">,</span> <span class="str">"MySQL"</span><span class="pn">],</span>`,
+    `  <span class="pr">"ai_stack"</span><span class="pn">:</span>   <span class="pn">[</span><span class="str">"RAG"</span><span class="pn">,</span> <span class="str">"LLM"</span><span class="pn">,</span> <span class="str">"Qdrant"</span><span class="pn">,</span> <span class="str">"Ollama"</span><span class="pn">,</span> <span class="str">"OpenCV"</span><span class="pn">,</span> <span class="str">"scikit-learn"</span><span class="pn">],</span>`,
+    `  <span class="pr">"tools"</span><span class="pn">:</span>      <span class="pn">[</span><span class="str">"Git"</span><span class="pn">,</span> <span class="str">"Docker"</span><span class="pn">,</span> <span class="str">"Linux"</span><span class="pn">,</span> <span class="str">"VS Code"</span><span class="pn">]</span>`,
+    `<span class="pn">}</span>`,
+  ];
+  const code = jsonLines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join('');
+  const cards = `
+    <div style="margin:16px 0 6px;color:var(--comment);font-family:'JetBrains Mono',monospace;font-size:12px;font-style:italic;">// Visual skill overview</div>
+    <div class="skills-grid">${skills.map(s=>`<div class="skill-card"><div class="skill-dot" style="background:${s.color}"></div><span class="skill-name">${s.name}</span></div>`).join('')}</div>`;
+  return {html:code+`<div style="padding:8px 0;">${cards}</div>`, lines:jsonLines.length+4};
+}
+
+// ── AI PROJECTS (dedicated file) ──
+function renderAI() {
+  const codeLines = [
+    `<span class="cmt"># ai_projects.py — AI / LLM Projects by Swapna Kondapuram</span>`,
+    `<span class="cmt"># ──────────────────────────────────────────────────────────</span>`,
+    ``,
+    `<span class="kw">from</span> <span class="tp">dataclasses</span> <span class="kw">import</span> <span class="fn">dataclass</span>`,
+    `<span class="kw">from</span> <span class="tp">typing</span> <span class="kw">import</span> <span class="tp">List</span>`,
+    ``,
+    `<span class="pn">@</span><span class="fn">dataclass</span>`,
+    `<span class="kw">class</span> <span class="tp">AIProject</span><span class="pn">:</span>`,
+    `    <span class="vr">name</span><span class="pn">:</span> <span class="tp">str</span>`,
+    `    <span class="vr">description</span><span class="pn">:</span> <span class="tp">str</span>`,
+    `    <span class="vr">tech_stack</span><span class="pn">:</span> <span class="tp">List</span><span class="pn">[</span><span class="tp">str</span><span class="pn">]</span>`,
+    `    <span class="vr">url</span><span class="pn">:</span> <span class="tp">str</span>`,
+    ``,
+    `<span class="vr">projects</span> <span class="op">=</span> <span class="pn">[</span>`,
+    ``,
+    `    <span class="tp">AIProject</span><span class="pn">(</span>`,
+    `        <span class="vr">name</span>       <span class="op">=</span> <span class="str">"SK_PREP-AI"</span><span class="pn">,</span>`,
+    `        <span class="vr">description</span> <span class="op">=</span> <span class="str">"""</span>`,
+    `            <span class="str">AI-powered UPSC Civil Services preparation platform.</span>`,
+    `            <span class="str">Features a context-aware RAG chatbot, mock test generator,</span>`,
+   
+    `            <span class="str">Uses Qdrant vector store + Ollama for local LLM inference.</span>`,
+    
+    `        <span class="str">"""</span><span class="pn">,</span>`,
+    `        <span class="vr">tech_stack</span> <span class="op">=</span> <span class="pn">[</span><span class="str">"FastAPI"</span><span class="pn">,</span> <span class="str">"React"</span><span class="pn">,</span> <span class="str">"RAG"</span><span class="pn">,</span> <span class="str">"Qdrant"</span><span class="pn">,</span> <span class="str">"Ollama"</span><span class="pn">,</span> <span class="str">"Docker"</span><span class="pn">],</span>`,
+    `        <span class="vr">url</span>        <span class="op">=</span> <span class="str">"github.com/swap0506/SK_PREP-AI"</span>`,
+    `    <span class="pn">),</span>`,
+    ``,
+    `    <span class="tp">AIProject</span><span class="pn">(</span>`,
+    `        <span class="vr">name</span>       <span class="op">=</span> <span class="str">"Insurance-RAG-LLM"</span><span class="pn">,</span>`,
+    `        <span class="vr">description</span> <span class="op">=</span> <span class="str">"""</span>`,
+    `            <span class="str">Intelligent insurance assistant for natural language queries</span>`,
+    `            <span class="str">over policy documents and claims data. Uses RAG pipeline</span>`,
+    `            <span class="str">with vector search to retrieve relevant policy clauses,</span>`,
+    `            <span class="str">then feeds context to an LLM for accurate Q&A responses.</span>`,
+    `        <span class="str">"""</span><span class="pn">,</span>`,
+    `        <span class="vr">tech_stack</span> <span class="op">=</span> <span class="pn">[</span><span class="str">"Python"</span><span class="pn">,</span> <span class="str">"LLM"</span><span class="pn">,</span> <span class="str">"RAG"</span><span class="pn">,</span> <span class="str">"Vector DB"</span><span class="pn">,</span> <span class="str">"NLP"</span><span class="pn">],</span>`,
+    `        <span class="vr">url</span>        <span class="op">=</span> <span class="str">"github.com/swap0506/Insurance-RAG-LLM"</span>`,
+    `    <span class="pn">),</span>`,
+    ``,
+    `<span class="pn">]</span>`,
+    ``,
+    `<span class="cmt"># ── Visual cards below ──────────────────────────</span>`,
+  ];
+
+  const aiCards = [
+    {
+      name:'SK_PREP-AI', emoji:'🧠',
+      desc:'AI-powered UPSC Civil Services prep platform. Context-aware RAG chatbot, mock test generator, daily current affairs dashboard, and PYQ practice — all running locally with Ollama.',
+      tech:['FastAPI','React','RAG','Qdrant','Ollama','Docker'],
+      lang:'Python', langColor:'#3572A5',
+      url:'https://github.com/swap0506/SK_PREP-AI', forks:1,
+    },
+    {
+      name:'Insurance-RAG-LLM', emoji:'🔐',
+      desc:'Intelligent insurance assistant for natural language queries over policy documents and claims. RAG pipeline with vector search retrieves relevant clauses, then an LLM generates grounded answers.',
+      tech:['Python','LLM','RAG','Vector DB','NLP'],
+      lang:'Python', langColor:'#3572A5',
+      url:'https://github.com/swap0506/Insurance-RAG-LLM',
+    },
+  ];
+
+  const code = codeLines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join('');
+  const cards = `
+    <div style="padding:12px 0;">
+      <div class="projects-grid">
+        ${aiCards.map(p=>`
+          <div class="project-card ai-card" style="animation: aiPulse 3s ease-in-out infinite;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="project-name">${p.emoji} ${p.name}</div>
+              <span class="ai-badge">🧠 AI/LLM</span>
+              <span class="featured-badge">⭐ featured</span>
+            </div>
+            <div class="project-desc">${p.desc}</div>
+            <div class="project-footer">
+              <span class="lang-badge" style="background:${p.langColor}22;color:${p.langColor};border:1px solid ${p.langColor}44">${p.lang}</span>
+              ${p.tech.map(t=>`<span class="ai-badge">${t}</span>`).join('')}
+              ${p.forks?`<span class="project-stars">🍴 ${p.forks}</span>`:''}
+              <a class="project-link" href="${p.url}" target="_blank">View →</a>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  return {html:code+cards, lines:codeLines.length+6};
+}
+
+// ── PROJECTS ──
+function renderProjects() {
+  const featured = [
+    {
+  name: 'AdaWaveNet-AMD Time Series Forecasting',
+  desc: 'Hybrid time-series forecasting framework that integrates adaptive wavelet decomposition into AMD. Improved forecasting accuracy and reduced parameters by 73.7% on the Exchange Rate dataset.',
+  url: 'https://github.com/swap0506/amd_wavelet_0',
+  lang: 'Python',
+  color: '#3572A5',
+  ai: true,
+  forks: 0,
+  stars: 0
+},
+{
+  name: 'DRDO AI Meeting Assistant',
+  desc: 'AI-powered meeting assistant for speech processing, transcription, summarization, and multilingual interaction. Built using speech-to-text, generative AI, machine learning, and text-to-speech pipelines.',
+  lang: 'Python',
+  color: '#3572A5',
+  ai: true,
+  forks: 0,
+  stars: 0
+},
+ {name:'acroecology-project_', desc:'CropVision: transforms agronomic inputs (rainfall, temperature, nutrients) into actionable crop recommendations with ML.',             url:'https://github.com/swap0506/acroecology-project_', lang:'TypeScript', color:'#2b7489', ai:false, forks:20,stars:9},
+{name:'ISRO_hackathon',       desc:'Innovative hackathon project built for the ISRO challenge.',                                                                          url:'https://github.com/swap0506/ISRO_hackathon',       lang:'Python',     color:'#3572A5', ai:false, forks:0, stars:0},
+    {name:'SK_PREP-AI',           desc:'AI-powered UPSC prep platform: RAG chatbot, mock tests, current affairs dashboard, PYQ practice. Qdrant + Ollama + FastAPI + React.',url:'https://github.com/swap0506/SK_PREP-AI',           lang:'Python',     color:'#3572A5', ai:true,  forks:1, stars:0},
+    {name:'Insurance-RAG-LLM',    desc:'Intelligent insurance assistant: natural language queries over policy docs using RAG pipeline + LLM + vector search.',                 url:'https://github.com/swap0506/Insurance-RAG-LLM',    lang:'Python',     color:'#3572A5', ai:true,  forks:0, stars:0},
+   
+    
+   
+  ];
+
+  const codeLines = [
+    `<span class="cmt">// projects.js — All Projects (featured + live GitHub repos)</span>`,
+    ``,
+    `<span class="kw">const</span> <span class="vr">allProjects</span> <span class="op">=</span> <span class="pn">{</span>`,
+    `   <span class="pr">ai_ml_research</span><span class="pn">:</span> <span class="pn">[</span><span class="str">"AdaWaveNet-AMD"</span><span class="pn">,</span> <span class="str">"DRDO AI Meeting Assistant"</span><span class="pn">,</span> <span class="str">"SK_PREP-AI"</span><span class="pn">,</span> <span class="str">"Insurance-RAG-LLM"</span><span class="pn">],</span>`,
+    `  <span class="pr">fullstack</span><span class="pn">:</span>  <span class="pn">[</span><span class="str">"Dev-Sync"</span><span class="pn">,</span> <span class="str">"ecommerce"</span><span class="pn">,</span> <span class="str">"chat-app"</span><span class="pn">,</span> <span class="str">"health-advisory"</span><span class="pn">],</span>`,
+    `  <span class="pr">ml_data</span><span class="pn">:</span>    <span class="pn">[</span><span class="str">"acroecology-project_"</span><span class="pn">,</span> <span class="str">"food-waste-management"</span><span class="pn">],</span>`,
+    `  <span class="pr">hackathon</span><span class="pn">:</span>  <span class="pn">[</span><span class="str">"ISRO_hackathon"</span><span class="pn">]</span>`,
+    `<span class="pn">};</span>`,
+    ``,
+    `<span class="cmt">// ─── Project cards ────────────────────────────────</span>`,
+  ];
+
+  const code = codeLines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join('');
+
+  const divider = (label) => `
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">${label}</div>
+      <div class="section-divider-line"></div>
+    </div>`;
+
+  const cards = featured.map(p=>`
+    <div class="project-card ${p.ai?'ai-card':''}">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="project-name">📦 ${p.name}</div>
+        ${p.ai?`<span class="ai-badge">🧠 AI/LLM</span>`:''}
+        ${p.stars?`<span class="featured-badge">⭐ featured</span>`:''}
+      </div>
+      <div class="project-desc">${p.desc}</div>
+      <div class="project-footer">
+        <span class="lang-badge" style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}44">${p.lang}</span>
+        ${p.stars?`<span class="project-stars">⭐ ${p.stars}</span>`:''}
+        ${p.forks?`<span class="project-stars">🍴 ${p.forks}</span>`:''}
+        <a class="project-link" href="${p.url}" target="_blank">View →</a>
+      </div>
+    </div>`).join('');
+
+  const moreSection = `
+    ${divider('live github repos')}
+    <div id="live-repos"><div style="color:var(--text-muted);font-size:12px;padding:8px 0;">⏳ Fetching repos from GitHub...</div></div>`;
+
+  return {
+    html: code + `<div style="padding:8px 0;"><div class="projects-grid">${cards}</div>${moreSection}</div>`,
+    lines: codeLines.length + 4
+  };
+}
+
+async function loadProjects() {
+  const el = document.getElementById('live-repos');
+  if (!el) return;
+  const langColors = {JavaScript:'#f7df1e',TypeScript:'#2b7489',Python:'#3572A5',HTML:'#e34c26',CSS:'#563d7c','C++':'#f34b7d',default:'#858585'};
+  try {
+    const data = reposCache || await fetch(`https://api.github.com/users/${GH}/repos?sort=updated&per_page=30`).then(r=>r.json());
+    reposCache = data;
+    const repos = Array.isArray(data) ? data.filter(r=>!r.fork).slice(0,15) : [];
+    if (!repos.length) { el.innerHTML=`<div style="color:var(--text-muted);font-size:12px;">API rate limited. <a href="https://github.com/${GH}" target="_blank" style="color:var(--accent)">View on GitHub →</a></div>`; return; }
+    el.innerHTML = `<div class="projects-grid">${repos.map(r=>{
+      const c=langColors[r.language]||langColors.default;
+      const isAI = ['SK_PREP-AI','Insurance-RAG-LLM','FACE-MASK-DETECTION','health-advisory'].includes(r.name);
+      return `<div class="project-card ${isAI?'ai-card':''}">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="project-name">📂 ${r.name}</div>
+          ${isAI?`<span class="ai-badge">🧠 AI</span>`:''}
+        </div>
+        <div class="project-desc">${r.description||'No description.'}</div>
+        <div class="project-footer">
+          ${r.language?`<span class="lang-badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${r.language}</span>`:''}
+          <span class="project-stars">⭐ ${r.stargazers_count}</span>
+          <a class="project-link" href="${r.html_url}" target="_blank">View →</a>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  } catch(e) {
+    if (el) el.innerHTML=`<div style="color:var(--text-muted);font-size:12px;">Couldn't load. <a href="https://github.com/${GH}" target="_blank" style="color:var(--accent)">View on GitHub →</a></div>`;
+  }
+}
+
+// ── CONTACT ──
+function renderContact() {
+  const lines = [
+    `<span style="color:#569cd6;font-size:16px;font-weight:500"># Contact — Swapna Kondapuram</span>`,``,
+    `<span style="color:#d4d4d4">Let's connect! Open to internships, AI/ML collaborations,</span>`,
+    `<span style="color:#d4d4d4">and open-source projects in Full-Stack or LLM space.</span>`,``,
+    `<span style="color:#4ec9b0">## 📬 Reach me at</span>`,``,
+  ];
+  const contacts = [
+    {label:'Email',    value:'swapnakondapuram05@gmail.com',        href:'mailto:swapnakondapuram05@gmail.com'},
+    {label:'GitHub',   value:'github.com/swap0506',                  href:'https://github.com/swap0506'},
+    {label:'LinkedIn', value:'in/swapna-kondapuram-630626292',       href:'https://linkedin.com/in/swapna-kondapuram-630626292'},
+    {label:'College',  value:'SVNIT Surat (svnit.ac.in)',            href:'https://svnit.ac.in'},
+  ];
+  const code = lines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join('');
+  const html = `
+    <div style="margin:8px 0 20px;">${contacts.map(c=>`
+      <div class="contact-item">
+        <span class="contact-label">${c.label}</span>
+        <a class="contact-value" href="${c.href}" target="_blank">${c.value}</a>
+      </div>`).join('')}
+    </div>
+    <div class="code-block"><span class="cmt">&lt;!-- Open to: Internships · Full-time · AI/ML Projects · Open Source --&gt;</span></div>
+    <div style="margin-top:16px;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;border-left:3px solid var(--pink);">
+      <div style="color:var(--pink);font-size:12px;font-family:'JetBrains Mono',monospace;margin-bottom:4px;">// quote</div>
+      <div style="color:var(--text-muted);font-size:13px;font-style:italic;">"Code, Learn, Build, Repeat." ✨</div>
+    </div>`;
+  return {html:code+html, lines:lines.length+8};
+}
+
+// ── README ──
+function renderReadme() {
+  const lines = [
+    `<span style="color:#569cd6;font-size:20px;font-weight:500"># 💫 Swapna Kondapuram</span>`,``,
+    `<span style="color:#d4d4d4">🎓 B.Tech 3rd Year · Mechanical Engineering · <span style="color:#ce9178">SVNIT Surat</span></span>`,
+    `<span style="color:#d4d4d4">💻 Full-Stack Dev · <span style="color:#c586c0">ML/LLM/RAG Systems</span> · DSA</span>`,
+    `<span style="color:#d4d4d4">🚀 Building AI-powered apps · Seeking top-tech internships</span>`,``,
+    `<span style="color:#c586c0">## 🧠 AI / LLM Projects</span>`,``,
+    `<span style="color:#ce9178">🧠 SK_PREP-AI</span>         <span style="color:#858585">— UPSC prep platform: RAG + Qdrant + Ollama + FastAPI + React</span>`,
+    `<span style="color:#ce9178">🔐 Insurance-RAG-LLM</span>  <span style="color:#858585">— Insurance policy chatbot: RAG + LLM + Vector DB + NLP</span>`,
+    `<span style="color:#ce9178">👁️ FACE-MASK-DETECTION</span><span style="color:#858585">— Real-time detection with OpenCV + deep learning</span>`,``,
+    `<span style="color:#4ec9b0">## 🔨 Full-Stack / ML Projects</span>`,``,
+    `<span style="color:#ce9178">🌾 acroecology-project_</span> <span style="color:#858585">— CropVision ML recommendations (⭐9, 🍴20)</span>`,
+    `<span style="color:#ce9178">🔄 Dev-Sync</span>            <span style="color:#858585">— Developer collaboration platform</span>`,
+    `<span style="color:#ce9178">♻️ food-waste-management</span><span style="color:#858585">— Track & reduce food waste</span>`,
+    `<span style="color:#ce9178">🛍️ ecommerce</span>           <span style="color:#858585">— Full e-commerce with cart & billing</span>`,
+    `<span style="color:#ce9178">🏥 health-advisory</span>     <span style="color:#858585">— AI-powered health info platform</span>`,
+    `<span style="color:#ce9178">💬 chat-app</span>            <span style="color:#858585">— Real-time chat with WebSocket</span>`,
+    `<span style="color:#ce9178">🛸 ISRO_hackathon</span>      <span style="color:#858585">— ISRO challenge hackathon project</span>`,``,
+    `<span style="color:#4ec9b0">## ⌨️ Terminal</span>`,``,
+    `<span style="color:#858585">Type </span><span style="color:#ce9178">\`help\`</span><span style="color:#858585"> · try </span><span style="color:#ce9178">\`skprepai\`</span><span style="color:#858585"> or </span><span style="color:#ce9178">\`insurance\`</span><span style="color:#858585"> to open AI projects.</span>`,``,
+    `<span style="color:#4ec9b0">## 🌐 Connect</span>`,``,
+    `<span style="color:#ce9178">📧</span> <span style="color:#9cdcfe">swapnakondapuram05@gmail.com</span>`,
+    `<span style="color:#ce9178">💼</span> <span style="color:#9cdcfe">linkedin.com/in/swapna-kondapuram-630626292</span>`,
+    `<span style="color:#ce9178">🐙</span> <span style="color:#9cdcfe">github.com/swap0506</span>`,``,
+    `<hr style="border-color:var(--border);margin:4px 0">`,
+    `<span style="color:#6a9955;font-style:italic">✨ "Code, Learn, Build, Repeat."</span>`,
+  ];
+  return {html:lines.map(l=>`<div class="code-block">${l}&nbsp;</div>`).join(''), lines:lines.length};
+}
+
+// ── TERMINAL ──
+const CMDS = {
+  help:()=>[
+    `<span style="color:var(--type)">Available commands:</span>`,
+    `  <span style="color:var(--accent2)">about</span>      — Open about_me.js`,
+    `  <span style="color:var(--accent2)">skills</span>     — Open skills.json`,
+    `  <span style="color:var(--accent2)">projects</span>   — Open projects.js`,
+    `  <span style="color:var(--accent2)">ai</span>         — Open ai_projects.py`,
+    `  <span style="color:var(--accent2)">skprepai</span>   — Open SK_PREP-AI on GitHub`,
+    `  <span style="color:var(--accent2)">insurance</span>  — Open Insurance-RAG-LLM on GitHub`,
+    `  <span style="color:var(--accent2)">contact</span>    — Open contact.md`,
+    `  <span style="color:var(--accent2)">readme</span>     — Open README.md`,
+    `  <span style="color:var(--accent2)">github</span>     — Open GitHub profile`,
+    `  <span style="color:var(--accent2)">linkedin</span>   — Open LinkedIn`,
+    `  <span style="color:var(--accent2)">email</span>      — Show email`,
+    `  <span style="color:var(--accent2)">whoami</span>     — Print name`,
+    `  <span style="color:var(--accent2)">ls</span>         — List files`,
+    `  <span style="color:var(--accent2)">date</span>       — Current date`,
+    `  <span style="color:var(--accent2)">clear</span>      — Clear terminal`,
+  ],
+  about:()=>    {openFile('about');    return [`<span style="color:var(--green)">✔ Opened about_me.js</span>`];},
+  skills:()=>   {openFile('skills');   return [`<span style="color:var(--green)">✔ Opened skills.json</span>`];},
+  projects:()=> {openFile('projects'); return [`<span style="color:var(--green)">✔ Opened projects.js</span>`];},
+  ai:()=>       {openFile('ai');       return [`<span style="color:var(--green)">✔ Opened ai_projects.py</span>`];},
+  skprepai:()=> {window.open('https://github.com/swap0506/SK_PREP-AI','_blank'); return [`<span style="color:var(--green)">✔ Opening SK_PREP-AI...</span>`];},
+  insurance:()=>{window.open('https://github.com/swap0506/Insurance-RAG-LLM','_blank'); return [`<span style="color:var(--green)">✔ Opening Insurance-RAG-LLM...</span>`];},
+  contact:()=>  {openFile('contact');  return [`<span style="color:var(--green)">✔ Opened contact.md</span>`];},
+  readme:()=>   {openFile('readme');   return [`<span style="color:var(--green)">✔ Opened README.md</span>`];},
+  github:()=>   {window.open(`https://github.com/${GH}`,'_blank'); return [`<span style="color:var(--green)">✔ Opening github.com/${GH}...</span>`];},
+  linkedin:()=> {window.open('https://linkedin.com/in/swapna-kondapuram-630626292','_blank'); return [`<span style="color:var(--green)">✔ Opening LinkedIn...</span>`];},
+  email:()=>    [`<span style="color:var(--var)">swapnakondapuram05@gmail.com</span>`],
+  whoami:()=>   [`<span style="color:var(--text)">Swapna Kondapuram (swap0506) · SVNIT Surat · Full-Stack & AI Dev</span>`],
+  ls:()=>       [`<span style="color:var(--func)">about_me.js  skills.json  projects.js  ai_projects.py  contact.md  README.md</span>`],
+  date:()=>     [`<span style="color:var(--text)">${new Date().toString()}</span>`],
+  clear:()=>    'clear',
+};
+
+function termPrint(lines) {
+  const t=document.getElementById('terminal');
+  lines.forEach(l=>{const d=document.createElement('div');d.className='term-line';d.innerHTML=l;t.appendChild(d);});
+  t.scrollTop=t.scrollHeight;
+}
+
+function runCommand(cmd) {
+  const raw=cmd.trim().toLowerCase();
+  const t=document.getElementById('terminal');
+  const row=document.createElement('div'); row.className='term-line';
+  row.innerHTML=`<span class="term-prompt">swapna</span><span style="color:var(--text-muted)">@portfolio</span><span class="term-path"> ~/portfolio</span><span style="color:var(--text)"> $ ${cmd.trim()}</span>`;
+  t.appendChild(row);
+  if (!raw) return;
+  termHist.unshift(raw); termHistIdx=-1;
+  const h=CMDS[raw];
+  if (!h){termPrint([`<span style="color:var(--red)">command not found: ${raw}. Type 'help'.</span>`]);return;}
+  const r=h();
+  if(r==='clear'){t.innerHTML='';}else{termPrint(r);}
+}
+
+document.getElementById('term-input').addEventListener('keydown',e=>{
+  const inp=document.getElementById('term-input');
+  if(e.key==='Enter'){runCommand(inp.value);inp.value='';}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(termHistIdx<termHist.length-1)inp.value=termHist[++termHistIdx]||'';}
+  else if(e.key==='ArrowDown'){e.preventDefault();termHistIdx>0?inp.value=termHist[--termHistIdx]||'':(termHistIdx=-1,inp.value='');}
+});
+
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  s.style.width=s.style.width==='0px'?'240px':'0px';
+  s.style.overflow=s.style.width==='0px'?'hidden':'';
+}
+
+// INIT
+termPrint([
+  `<span style="color:var(--type)">VS Code Portfolio — Swapna Kondapuram</span>`,
+  `<span style="color:var(--text-muted)">Type <span style="color:var(--string)">'help'</span> · try <span style="color:var(--pink)">'ai'</span> for AI/LLM projects · <span style="color:var(--string)">'github'</span> to visit profile</span>`,``,
+]);
+openFile('about');
+window.openFile = openFile;
+window.closeTab = closeTab;
+window.toggleSidebar = toggleSidebar;
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
